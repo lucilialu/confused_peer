@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confused Peer</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Georgia, serif;
+      background: #f9f6f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      max-width: 960px;
+      padding: 2rem 1.5rem 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+    header h1 { font-size: 1.1rem; font-weight: normal; color: #555; }
+    header nav { display: flex; gap: 1.25rem; }
+    header a { font-size: 0.8rem; color: #999; text-decoration: none; }
+    header a:hover { color: #555; }
+
+    /* ── layout: chat left, teacher right ── */
+    #layout {
+      width: 100%;
+      max-width: 960px;
+      flex: 1;
+      display: flex;
+      gap: 1.5rem;
+      padding: 1rem 1.5rem 2rem;
+      align-items: flex-start;
+    }
+
+    #chat-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── character picker ── */
+    #picker {
+      background: #fff;
+      border: 1px solid #e8e2d8;
+      border-radius: 8px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+    #picker h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: #aaa; margin-bottom: 1rem; }
+    .pick-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .pick-row label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: #888; display: block; margin-bottom: 0.4rem; }
+    .chip {
+      padding: 0.35rem 0.85rem;
+      border: 1px solid #d0c9be;
+      border-radius: 20px;
+      font-family: Georgia, serif;
+      font-size: 0.82rem;
+      background: #f9f6f0;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover { border-color: #999; color: #1a1a1a; }
+    .chip.active { background: #1a1a1a; color: #f9f6f0; border-color: #1a1a1a; }
+    #start-btn {
+      margin-top: 0.75rem;
+      font-family: Georgia, serif;
+      font-size: 0.88rem;
+      padding: 0.5rem 1.4rem;
+      background: #1a1a1a;
+      color: #f9f6f0;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    #start-btn:hover { background: #333; }
+
+    /* ── messages ── */
+    #messages {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      padding-bottom: 0.75rem;
+      min-height: 200px;
+    }
+
+    .message { display: flex; flex-direction: column; gap: 0.2rem; }
+    .message .label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #aaa; }
+    .message .text { font-size: 1.02rem; line-height: 1.65; max-width: 500px; }
+    .message.peer .text { color: #1a1a1a; }
+    .message.student { align-items: flex-end; }
+    .message.student .text { color: #444; }
+    .message.student .label { color: #bbb; }
+
+    /* typing bubble */
+    .typing-bubble {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 10px 14px;
+      background: #fff;
+      border: 1px solid #e8e2d8;
+      border-radius: 18px;
+      width: fit-content;
+      margin-top: 0.25rem;
+    }
+    .typing-bubble span {
+      width: 7px; height: 7px;
+      background: #bbb;
+      border-radius: 50%;
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .typing-bubble span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-bubble span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+
+    #status-bar { font-size: 0.78rem; color: #bbb; text-align: right; padding: 0.4rem 0; height: 1.6rem; }
+
+    #input-area {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.75rem 0 0;
+      border-top: 1px solid #e8e2d8;
+    }
+    #user-input {
+      flex: 1;
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #d0c9be;
+      border-radius: 4px;
+      background: #fff;
+      resize: none;
+      height: 72px;
+      outline: none;
+      line-height: 1.5;
+      color: #1a1a1a;
+    }
+    #user-input:focus { border-color: #999; }
+    #user-input:disabled { background: #f5f2ec; color: #aaa; }
+
+    .btn-row { display: flex; flex-direction: column; gap: 0.4rem; justify-content: flex-end; }
+    #send-btn {
+      font-family: Georgia, serif;
+      font-size: 0.9rem;
+      padding: 0 1.25rem;
+      background: #1a1a1a;
+      color: #f9f6f0;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      height: 40px;
+    }
+    #send-btn:hover { background: #333; }
+    #send-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+    #done-btn {
+      font-family: Georgia, serif;
+      font-size: 0.78rem;
+      padding: 0 0.75rem;
+      background: transparent;
+      color: #aaa;
+      border: 1px solid #d0c9be;
+      border-radius: 4px;
+      cursor: pointer;
+      height: 28px;
+      white-space: nowrap;
+    }
+    #done-btn:hover { color: #555; border-color: #999; }
+    #done-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    #done-message {
+      display: none;
+      text-align: center;
+      padding: 1.5rem;
+      color: #888;
+      font-style: italic;
+      font-size: 0.95rem;
+    }
+
+
+    /* ── summary overlay ── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 999;
+    }
+    .overlay-box {
+      background: #f9f6f0;
+      border-radius: 8px;
+      padding: 2rem;
+      max-width: 580px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      font-family: Georgia, serif;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+    .overlay-box .ol-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #aaa; margin-bottom: 0.75rem; }
+    .overlay-box h2 { font-size: 1.15rem; font-weight: normal; margin-bottom: 1rem; }
+    .overlay-box pre { white-space: pre-wrap; font-size: 0.9rem; line-height: 1.7; background: #fff; padding: 1.25rem; border-radius: 4px; border: 1px solid #e8e2d8; color: #1a1a1a; }
+    .overlay-box button { margin-top: 1.25rem; padding: 0.55rem 1.5rem; background: #1a1a1a; color: #f9f6f0; border: none; border-radius: 4px; cursor: pointer; font-family: Georgia, serif; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Confused Peer</h1>
+  <nav>
+    <a href="/upload">Professor upload ↗</a>
+    <a href="/professor">Dashboard ↗</a>
+  </nav>
+</header>
+
+<div id="layout">
+
+  <!-- LEFT: chat -->
+  <div id="chat-col">
+
+    <!-- character picker (shown before session starts) -->
+    <div id="picker">
+      <h2>Before we start — choose your characters</h2>
+
+      <div style="margin-bottom:1rem;">
+        <label class="pick-row" style="display:block">Peer personality</label>
+        <div class="pick-row" id="peer-chips">
+          <button class="chip active" data-peer="curious">😮 Curious</button>
+          <button class="chip" data-peer="shy">🤫 Shy</button>
+          <button class="chip" data-peer="sarcastic">😏 Sarcastic</button>
+          <button class="chip" data-peer="clueless">😵 Clueless</button>
+        </div>
+      </div>
+
+
+      <button id="start-btn">Start session →</button>
+    </div>
+
+    <div id="messages"></div>
+    <div id="status-bar"></div>
+    <div id="done-message"></div>
+
+    <div id="input-area" style="display:none;">
+      <textarea id="user-input" placeholder="Type your response here…" disabled></textarea>
+      <div class="btn-row">
+        <button id="send-btn" disabled>Send</button>
+        <button id="done-btn" disabled title="Available after 4 turns">I'm done</button>
+      </div>
+    </div>
+
+  </div>
+
+
+</div>
+
+<script>
+  const messagesEl  = document.getElementById("messages");
+  const inputEl     = document.getElementById("user-input");
+  const sendBtn     = document.getElementById("send-btn");
+  const doneBtn     = document.getElementById("done-btn");
+  const statusBar   = document.getElementById("status-bar");
+  const doneMsg     = document.getElementById("done-message");
+  const inputArea   = document.getElementById("input-area");
+  const picker      = document.getElementById("picker");
+
+  let selectedPeer    = "curious";
+  let selectedTeacher = "dumbledore";
+  let currentTurn     = 0;
+  let minTurns        = 4;
+
+  // chip selection
+  document.getElementById("peer-chips").addEventListener("click", e => {
+    const btn = e.target.closest(".chip");
+    if (!btn) return;
+    document.querySelectorAll("#peer-chips .chip").forEach(c => c.classList.remove("active"));
+    btn.classList.add("active");
+    selectedPeer = btn.dataset.peer;
+  });
+
+  document.getElementById("start-btn").addEventListener("click", async () => {
+    await fetch("/set_characters", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ peer_personality: selectedPeer, teacher_character: selectedTeacher }),
+    });
+    picker.style.display = "none";
+    startSession();
+  });
+
+  function addMessage(role, text) {
+    const div = document.createElement("div");
+    div.className = `message ${role}`;
+    div.innerHTML = `<div class="label">${role === "peer" ? "Peer" : "You"}</div><div class="text"></div>`;
+    div.querySelector(".text").textContent = text;
+    messagesEl.appendChild(div);
+    div.scrollIntoView({ behavior: "smooth", block: "end" });
+    return div;
+  }
+
+  function makePeerBubble() {
+    const div = document.createElement("div");
+    div.className = "message peer";
+    div.innerHTML = `<div class="label">Peer</div>
+      <div class="typing-bubble"><span></span><span></span><span></span></div>`;
+    messagesEl.appendChild(div);
+    div.scrollIntoView({ behavior: "smooth", block: "end" });
+    return div;
+  }
+
+  function setLoading(on) {
+    sendBtn.disabled = on;
+    inputEl.disabled = on;
+    if (!on) inputEl.focus();
+  }
+
+  let summaryOverlay = null;
+  let summaryPre = null;
+
+  function showSummaryOverlay() {
+    inputArea.style.display = "none";
+    doneMsg.style.display = "block";
+    doneMsg.textContent = "That's the session. Good work.";
+    statusBar.textContent = "";
+
+    summaryOverlay = document.createElement("div");
+    summaryOverlay.className = "overlay";
+    summaryOverlay.innerHTML = `
+      <div class="overlay-box">
+        <div class="ol-label">Session complete</div>
+        <h2>Here's what your conversation showed</h2>
+        <pre id="summary-text" style="min-height:60px;color:#aaa;font-style:italic;">Generating report…</pre>
+      </div>`;
+    document.body.appendChild(summaryOverlay);
+    summaryPre = summaryOverlay.querySelector("#summary-text");
+  }
+
+  function appendSummaryToken(token) {
+    if (!summaryPre) return;
+    if (summaryPre.style.fontStyle === "italic") {
+      summaryPre.style.fontStyle = "normal";
+      summaryPre.style.color = "#1a1a1a";
+      summaryPre.textContent = "";
+    }
+    summaryPre.textContent += token;
+  }
+
+  function finalizeSummary() {
+    if (!summaryOverlay) return;
+    const closeBtn = document.createElement("button");
+    closeBtn.textContent = "Close";
+    closeBtn.onclick = () => summaryOverlay.remove();
+    summaryOverlay.querySelector(".overlay-box").appendChild(closeBtn);
+  }
+
+  // Read an SSE stream; calls onToken(str) for each token, onMeta(obj) for control frames
+  async function readStream(response, onToken, onMeta) {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith("data: ")) continue;
+        try {
+          const data = JSON.parse(line.slice(6));
+          if (data.token !== undefined) onToken(data.token);
+          else if (data.session_end) { showSummaryOverlay(); setLoading(false); }
+          else if (data.summary_token !== undefined) appendSummaryToken(data.summary_token);
+          else if (data.summary_done) finalizeSummary();
+          else if (data.meta) onMeta(data);
+        } catch {}
+      }
+    }
+  }
+
+  async function startSession() {
+    const bubble = makePeerBubble();
+    let textEl = null;
+    let firstToken = true;
+
+    const res = await fetch("/start", { method: "POST" });
+
+    await readStream(res,
+      (token) => {
+        if (firstToken) {
+          bubble.innerHTML = `<div class="label">Peer</div><div class="text"></div>`;
+          textEl = bubble.querySelector(".text");
+          firstToken = false;
+        }
+        textEl.textContent += token;
+        bubble.scrollIntoView({ behavior: "smooth", block: "end" });
+      },
+      (meta) => {
+        minTurns = meta.min_turns || 4;
+        inputArea.style.display = "flex";
+        inputEl.disabled = false;
+        sendBtn.disabled = false;
+        doneBtn.disabled = true;
+        inputEl.focus();
+        statusBar.textContent = `Turn 0  ·  end whenever you're ready`;
+      }
+    );
+  }
+
+  async function sendMessage(endEarly) {
+    const text = inputEl.value.trim();
+    if (!text && !endEarly) return;
+    if (text) addMessage("student", text);
+    inputEl.value = "";
+    setLoading(true);
+    sendBtn.disabled = true;
+    doneBtn.disabled = true;
+
+    const bubble = makePeerBubble();
+    let textEl = null;
+    let firstToken = true;
+
+    const res = await fetch("/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, end_session: !!endEarly }),
+    });
+
+    await readStream(res,
+      (token) => {
+        if (firstToken) {
+          bubble.innerHTML = `<div class="label">Peer</div><div class="text"></div>`;
+          textEl = bubble.querySelector(".text");
+          firstToken = false;
+        }
+        textEl.textContent += token;
+        bubble.scrollIntoView({ behavior: "smooth", block: "end" });
+      },
+      (meta) => {
+        if (meta.done) {
+          // handled via session_end / summary_token / summary_done frames
+        } else {
+          setLoading(false);
+          currentTurn = meta.turn;
+          statusBar.textContent = `Turn ${meta.turn}  ·  end whenever you're ready`;
+          sendBtn.disabled = false;
+          doneBtn.disabled = meta.turn < minTurns;
+          doneBtn.title = "End session and get report";
+          inputEl.focus();
+        }
+      }
+    );
+  }
+
+  sendBtn.addEventListener("click", () => sendMessage(false));
+  doneBtn.addEventListener("click", () => {
+    if (currentTurn >= minTurns) sendMessage(true);
+  });
+  inputEl.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(false); }
+  });
+
+  // auto-start only if ?ready=1
+  const ready = new URLSearchParams(window.location.search).get("ready") === "1";
+  if (ready) {
+    picker.style.display = "none";
+    startSession();
+  }
+</script>
+</body>
+</html>

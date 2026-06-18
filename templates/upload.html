@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confused Peer — Upload Reading</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Georgia, serif;
+      background: #f9f6f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      max-width: 560px;
+      padding: 2rem 1.5rem 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: normal;
+      letter-spacing: 0.02em;
+      color: #555;
+    }
+
+    header a {
+      font-size: 0.8rem;
+      color: #999;
+      text-decoration: none;
+    }
+    header a:hover { color: #555; }
+
+    main {
+      width: 100%;
+      max-width: 560px;
+      padding: 2rem 1.5rem;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      font-weight: normal;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: #888;
+      margin-bottom: 2rem;
+      line-height: 1.5;
+    }
+
+    .field {
+      margin-bottom: 1.5rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #888;
+      margin-bottom: 0.5rem;
+    }
+
+    input[type="file"] {
+      display: block;
+      font-family: Georgia, serif;
+      font-size: 0.9rem;
+      color: #555;
+      width: 100%;
+    }
+
+    input[type="number"] {
+      font-family: Georgia, serif;
+      font-size: 1rem;
+      padding: 0.5rem 0.6rem;
+      border: 1px solid #d0c9be;
+      border-radius: 4px;
+      background: #fff;
+      width: 100px;
+      outline: none;
+      color: #1a1a1a;
+    }
+
+    input[type="number"]:focus { border-color: #999; }
+
+    .hint {
+      font-size: 0.78rem;
+      color: #bbb;
+      margin-top: 0.3rem;
+    }
+
+    button[type="submit"] {
+      font-family: Georgia, serif;
+      font-size: 0.95rem;
+      padding: 0.65rem 1.75rem;
+      background: #1a1a1a;
+      color: #f9f6f0;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+
+    button[type="submit"]:hover { background: #333; }
+
+    .error {
+      color: #c0392b;
+      font-size: 0.85rem;
+      margin-top: 1rem;
+    }
+
+    .default-note {
+      margin-top: 2.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid #e8e2d8;
+      font-size: 0.82rem;
+      color: #aaa;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Confused Peer</h1>
+    <a href="/">← Back to session</a>
+  </header>
+
+  <main>
+    <h2>Upload a reading</h2>
+    <p class="subtitle">
+      Upload a PDF or plain text file. Students will explain it to the Peer.
+      The reading is never shown to students.
+    </p>
+
+    <form method="POST" action="/upload" enctype="multipart/form-data">
+      <div class="field">
+        <label for="reading">Reading file</label>
+        <input type="file" name="reading" id="reading" accept=".pdf,.txt" required />
+        <p class="hint">PDF or .txt only · One reading at a time</p>
+      </div>
+
+      <button type="submit">Load reading</button>
+    </form>
+
+    <div class="default-note">
+      If no reading is uploaded, the tool uses the Geertz "Thick Description" excerpt as a demo.
+      Uploading a new reading replaces the current one and resets the session.
+    </div>
+  </main>
+</body>
+</html>

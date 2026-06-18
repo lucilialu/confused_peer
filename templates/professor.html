@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confused Peer — Professor Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Georgia, serif;
+      background: #f9f6f0;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      max-width: 680px;
+      padding: 2rem 1.5rem 0.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    header h1 { font-size: 1.1rem; font-weight: normal; color: #555; }
+    header a { font-size: 0.8rem; color: #999; text-decoration: none; }
+    header a:hover { color: #555; }
+
+    main {
+      width: 100%;
+      max-width: 680px;
+      padding: 2rem 1.5rem;
+    }
+
+    h2 {
+      font-size: 1.3rem;
+      font-weight: normal;
+      margin-bottom: 0.4rem;
+    }
+
+    .subtitle {
+      font-size: 0.88rem;
+      color: #888;
+      margin-bottom: 2rem;
+      line-height: 1.5;
+    }
+
+    .session {
+      border: 1px solid #e8e2d8;
+      border-radius: 6px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      background: #fff;
+    }
+
+    .meta {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #aaa;
+      margin-bottom: 0.75rem;
+    }
+
+    .summary {
+      white-space: pre-wrap;
+      font-size: 0.92rem;
+      line-height: 1.7;
+      color: #1a1a1a;
+    }
+
+    .empty {
+      color: #aaa;
+      font-style: italic;
+      font-size: 0.95rem;
+      padding: 2rem 0;
+    }
+
+    .toggle-btn {
+      margin-top: 1.25rem;
+      font-family: Georgia, serif;
+      font-size: 0.78rem;
+      color: #aaa;
+      background: none;
+      border: 1px solid #e8e2d8;
+      border-radius: 4px;
+      padding: 0.3rem 0.85rem;
+      cursor: pointer;
+    }
+    .toggle-btn:hover { color: #555; border-color: #bbb; }
+
+    .transcript {
+      display: none;
+      margin-top: 1.25rem;
+      border-top: 1px solid #e8e2d8;
+      padding-top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .transcript.hidden { display: none; }
+
+    .turn { display: flex; flex-direction: column; gap: 0.2rem; }
+    .turn .who { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: #bbb; }
+    .turn .text { font-size: 0.9rem; line-height: 1.6; color: #1a1a1a; }
+    .turn.student .text { color: #555; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Confused Peer</h1>
+    <a href="/">← Back to session</a>
+  </header>
+
+  <main>
+    <h2>Professor Dashboard</h2>
+    <p class="subtitle">
+      Each entry below is a completed student session. The summary identifies
+      strong and weak areas based on the conversation.
+    </p>
+
+    {% if sessions %}
+      {% for s in sessions %}
+      <div class="session">
+        <div class="meta">Session {{ s.sid }} &nbsp;·&nbsp; {{ s.timestamp }}</div>
+        <div class="summary">{{ s.summary }}</div>
+
+        {% if s.transcript %}
+        <button class="toggle-btn" onclick="toggleTranscript(this)">View conversation ↓</button>
+        <div class="transcript hidden">
+          {% for m in s.transcript %}
+          <div class="turn {{ 'student' if m.role == 'user' else 'peer' }}">
+            <div class="who">{{ 'Student' if m.role == 'user' else 'Peer' }}</div>
+            <div class="text">{{ m.content }}</div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="empty">No completed sessions yet. Students need to finish a full conversation first.</p>
+    {% endif %}
+  </main>
+<script>
+  function toggleTranscript(btn) {
+    const transcript = btn.nextElementSibling;
+    const open = !transcript.classList.contains("hidden");
+    transcript.classList.toggle("hidden", open);
+    btn.textContent = open ? "View conversation ↓" : "Hide conversation ↑";
+  }
+</script>
+</body>
+</html>

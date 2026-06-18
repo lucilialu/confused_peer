@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+.venv/
+venv/
+env/
+uploads/*
+!uploads/.gitkeep
+*.pdf
+原.py
